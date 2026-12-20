@@ -43,14 +43,11 @@ impl World {
     {
         let id = self.get_component::<T>().unwrap();
         if let Some(index) = e.component_ids.iter().position(|i| i == id) {
-            Some(
-                e.components
-                    .get(index)
-                    .unwrap()
-                    .as_any()
-                    .downcast_ref::<T>()
-                    .unwrap(),
-            )
+            e.components
+                .get(index)
+                .unwrap()
+                .as_any()
+                .downcast_ref::<T>()
         } else {
             None
         }
