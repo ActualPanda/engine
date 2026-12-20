@@ -15,4 +15,23 @@ impl<T: 'static> ComponentToAny for T {
     }
 }
 
-pub trait Component: ComponentToAny {}
+pub trait CloneComponent {
+    fn clone_component(&self) -> Box<dyn Component>;
+}
+
+impl<T> CloneComponent for T
+where
+    T: Component + Clone + 'static,
+{
+    fn clone_component(&self) -> Box<dyn Component> {
+        Box::new(self.clone())
+    }
+}
+
+impl Clone for Box<dyn Component> {
+    fn clone(&self) -> Self {
+        self.clone_component()
+    }
+}
+
+pub trait Component: CloneComponent + ComponentToAny + Send + Sync {}
