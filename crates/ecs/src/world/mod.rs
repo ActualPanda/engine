@@ -1,8 +1,4 @@
-use std::{
-    any::TypeId,
-    collections::HashMap,
-    ops::{Deref, DerefMut},
-};
+use std::{any::TypeId, collections::HashMap};
 
 use crate::{
     component::Component,
@@ -48,8 +44,9 @@ impl World {
         let id = self.get_component::<T>().unwrap();
         if let Some(index) = e.component_ids.iter().position(|i| i == id) {
             Some(
-                e.components[index]
-                    .deref()
+                e.components
+                    .get(index)
+                    .unwrap()
                     .as_any()
                     .downcast_ref::<T>()
                     .unwrap(),
