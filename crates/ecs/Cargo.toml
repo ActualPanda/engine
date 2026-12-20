@@ -1,0 +1,3 @@
+[package]
+name = "ecs"
+edition = "2024"

@@ -1,0 +1,55 @@
+use std::{
+    any::{Any, TypeId},
+    collections::HashMap,
+    ops::{Deref, Index},
+};
+
+use crate::{
+    component::Component,
+    entity::{Entity, EntityBuilder},
+};
+
+#[derive(Default)]
+pub struct World {
+    pub entites: Vec<Entity>,
+    pub components: HashMap<TypeId, i32>,
+    component_number: i32,
+}
+
+impl World {
+    pub fn create_entity(&mut self) -> EntityBuilder<'_> {
+        EntityBuilder::new(self)
+    }
+
+    pub fn add_entity(&mut self, entity: Entity) {
+        self.entites.push(entity);
+    }
+
+    pub fn register_component<T>(&mut self)
+    where
+        T: Component + Any + 'static,
+    {
+        self.components
+            .insert(TypeId::of::<T>(), self.component_number);
+        self.component_number += 1;
+    }
+
+    pub fn get_component<T>(&self) -> Option<&i32>
+    where
+        T: Component + Any + 'static,
+    {
+        self.components.get(&TypeId::of::<T>())
+    }
+
+    pub fn get_entity_component<'a, T>(&self, e: &'a Entity) -> Option<&'a T>
+    where
+        T: Component + Any + 'static,
+    {
+        let id = self.get_component::<T>().unwrap();
+        if let Some(index) = e.component_ids.iter().position(|i| i == id) {
+            Some(e.components[index].deref().as_any().downcast_ref().unwrap())
+        } else {
+            None
+        }
+    }
+}
