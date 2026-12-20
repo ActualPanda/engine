@@ -1,4 +1,8 @@
-use std::{any::TypeId, collections::HashMap, ops::Deref};
+use std::{
+    any::TypeId,
+    collections::HashMap,
+    ops::{Deref, DerefMut},
+};
 
 use crate::{
     component::Component,
@@ -50,6 +54,22 @@ impl World {
                     .downcast_ref::<T>()
                     .unwrap(),
             )
+        } else {
+            None
+        }
+    }
+
+    pub fn get_entity_component_mut<'a, T>(&self, e: &'a mut Entity) -> Option<&'a mut T>
+    where
+        T: Component + 'static,
+    {
+        let id = self.get_component::<T>().unwrap();
+        if let Some(index) = e.component_ids.iter().position(|i| i == id) {
+            e.components
+                .get_mut(index)
+                .unwrap()
+                .as_any_mut()
+                .downcast_mut::<T>()
         } else {
             None
         }
