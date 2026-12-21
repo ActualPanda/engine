@@ -50,7 +50,7 @@ impl World {
 
     pub fn get_entity_component<'a, T>(&self, e: &'a Entity) -> Option<&'a T>
     where
-        T: Sized + Component + 'static,
+        T: Component + 'static,
     {
         if let Some(component) = e.components.get(&TypeId::of::<T>()) {
             component.as_any().downcast_ref::<T>()
@@ -61,7 +61,7 @@ impl World {
 
     pub fn get_entity_component_mut<'a, T>(&self, e: &'a mut Entity) -> Option<&'a mut T>
     where
-        T: Sized + Component + 'static,
+        T: Component + 'static,
     {
         if let Some(component) = e.components.get_mut(&TypeId::of::<T>()) {
             component.as_any_mut().downcast_mut::<T>()

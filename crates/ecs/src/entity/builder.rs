@@ -1,7 +1,4 @@
-use std::{
-    any::{Any, TypeId},
-    collections::HashMap,
-};
+use std::{any::TypeId, collections::HashMap};
 
 use crate::{component::Component, entity::Entity, world::World};
 
@@ -20,7 +17,7 @@ impl<'a> EntityBuilder<'a> {
 
     pub fn add_component<T>(mut self, component: T) -> EntityBuilder<'a>
     where
-        T: Component + Any + 'static,
+        T: Component + 'static,
     {
         self.world.register_component::<T>();
         self.components

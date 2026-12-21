@@ -10,5 +10,4 @@ members = [
 ]
 
 [dependencies]
-utils = { path = "crates/utils" }
 ecs = { path = "crates/ecs" }
