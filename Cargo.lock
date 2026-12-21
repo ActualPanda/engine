@@ -5,6 +5,9 @@ version = 4
 [[package]]
 name = "ecs"
 version = "0.0.0"
+dependencies = [
+ "proc_macros",
+]
 
 [[package]]
 name = "engine"
@@ -12,6 +15,10 @@ version = "0.1.0"
 dependencies = [
  "ecs",
 ]
+
+[[package]]
+name = "proc_macros"
+version = "0.0.0"
 
 [[package]]
 name = "utils"

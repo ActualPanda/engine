@@ -1,3 +1,6 @@
 [package]
 name = "ecs"
 edition = "2024"
+
+[dependencies]
+proc_macros = { path = "../proc_macros" }

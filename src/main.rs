@@ -1,10 +1,9 @@
 use std::thread;
 
-use ecs::{component::Component, entity_arc, world::World};
+use engine::ecs::{Component, entity, world::World};
 
-#[derive(Default, Clone)]
+#[derive(Default, Clone, Component)]
 struct Tag(i32);
-impl Component for Tag {}
 
 fn main() {
     let mut world = World::default();
@@ -14,7 +13,7 @@ fn main() {
         let mut handles = Vec::new();
         for i in 1..5 {
             let arc_world = arc_world.clone();
-            handles.push(thread::spawn(move || entity_arc!(arc_world, Tag(i))));
+            handles.push(thread::spawn(move || entity!(arc_world, Tag(i))));
         }
 
         for handle in handles {

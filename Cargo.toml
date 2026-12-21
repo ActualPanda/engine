@@ -9,5 +9,16 @@ members = [
   "crates/*",
 ]
 
+[lib]
+name = "engine"
+path = "src/lib.rs"
+test = true
+doctest = true
+crate-type = ["lib"]
+
+[[bin]]
+name = "game"
+path = "src/main.rs"
+
 [dependencies]
 ecs = { path = "crates/ecs" }
