@@ -1,5 +1,4 @@
 use async_trait::async_trait;
-use ecs::entity;
 use engine::ecs::{
     Component,
     entity::Entity,
@@ -76,7 +75,7 @@ fn main() {
         systems
             .iter()
             .map(|system| system.update(world.clone().into()))
-            .map(|f| async_util::block_on(async move { f.await }))
+            .map(async_util::block_on)
             .collect::<Vec<_>>()
     });
 
@@ -89,7 +88,7 @@ fn main() {
         read_systems
             .iter()
             .map(|system| system.update(world.clone().into()))
-            .map(|f| async_util::block_on(async { f.await }))
+            .map(async_util::block_on)
             .collect::<Vec<_>>()
     });
 

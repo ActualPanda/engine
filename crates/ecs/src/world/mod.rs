@@ -1,8 +1,6 @@
 use std::{
     any::TypeId,
     collections::HashMap,
-    convert::Into,
-    ops::Index,
     sync::{Arc, Mutex},
 };
 
@@ -23,9 +21,9 @@ unsafe impl Sync for World {}
 
 pub type Multiverse = Arc<Mutex<World>>;
 
-impl Into<Multiverse> for World {
-    fn into(self) -> Multiverse {
-        Arc::new(Mutex::new(self.clone()))
+impl From<World> for Multiverse {
+    fn from(value: World) -> Self {
+        Arc::new(Mutex::new(value.clone()))
     }
 }
 
@@ -88,7 +86,7 @@ impl World {
             }
         }
         for e in &mut world.entities.iter_mut().filter(|e| e.dirty) {
-            if self.entities.contains(&e) {
+            if self.entities.contains(e) {
                 let index = self.entities.iter().position(|ent| *ent == *e).unwrap();
                 self.entities[index] = e.clone();
             } else {
