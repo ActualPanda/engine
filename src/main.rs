@@ -2,8 +2,8 @@ use std::thread;
 
 use engine::ecs::{Component, entity, world::World};
 
-#[derive(Default, Clone, Component)]
-struct Tag(i32);
+#[derive(Clone, Component)]
+pub struct Tag<T>(T);
 
 fn main() {
     let mut world = World::default();
@@ -23,6 +23,9 @@ fn main() {
     }
 
     for entity in entites {
-        println!("{}", world.get_entity_component::<Tag>(&entity).unwrap().0);
+        println!(
+            "{}",
+            world.get_entity_component::<Tag<i32>>(&entity).unwrap().0
+        );
     }
 }
