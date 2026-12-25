@@ -1,22 +1,33 @@
 extern crate proc_macro;
 
 use proc_macro::TokenStream;
+use quote::quote;
+
+use syn::{DeriveInput, GenericParam, Generics, parse_macro_input, parse_quote};
 
 #[proc_macro_derive(Component)]
-pub fn derive_component(item: TokenStream) -> TokenStream {
-    let mut name: Option<String> = None;
-    let mut iter = item.into_iter();
-    while let Some(i) = iter.next() {
-        let token = i.to_string();
-        if token == "struct" || token == "enum" {
-            name = Some(iter.next().unwrap().to_string());
+pub fn derive_component(input: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(input as DeriveInput);
+
+    let name = input.ident;
+    let mut generics = input.generics;
+    add_trait_bounds(&mut generics);
+    let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
+
+    let expanded = quote! {
+        impl #impl_generics engine::ecs::component::Component for #name #ty_generics #where_clause {}
+    };
+
+    TokenStream::from(expanded)
+}
+
+fn add_trait_bounds(generics: &mut Generics) {
+    for param in &mut generics.params {
+        if let GenericParam::Type(type_param) = param {
+            type_param.bounds.push(parse_quote!(Clone));
+            type_param.bounds.push(parse_quote!(Send));
+            type_param.bounds.push(parse_quote!(Sync));
+            type_param.bounds.push(parse_quote!('static));
         }
-    }
-    if let Some(name) = name {
-        format!("impl engine::ecs::component::Component for {} {{}}", name)
-            .parse()
-            .unwrap()
-    } else {
-        panic!("Failed to create Component derice macro")
     }
 }

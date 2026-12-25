@@ -1,6 +1,11 @@
 [package]
 name = "proc_macros"
 edition = "2024"
+version = "0.0.1"
 
 [lib]
 proc-macro = true
+
+[dependencies]
+syn = "3"
+quote = "1"
