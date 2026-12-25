@@ -21,11 +21,15 @@ impl Entity {
         self.components.contains_key(&TypeId::of::<T>())
     }
 
-    pub fn get_component<T>(&self) -> Option<&Box<dyn Component>>
+    pub fn get_component<T>(&self) -> Option<&T>
     where
         T: Component + 'static,
     {
-        self.components.get(&TypeId::of::<T>())
+        self.components
+            .get(&TypeId::of::<T>())
+            .unwrap()
+            .as_any()
+            .downcast_ref()
     }
 
     pub fn get_component_mut<T>(&mut self) -> Option<&mut T>
