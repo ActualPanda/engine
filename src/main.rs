@@ -1,4 +1,5 @@
 use async_trait::async_trait;
+use ecs::entity;
 use engine::ecs::{
     Component,
     entity::Entity,
@@ -36,17 +37,19 @@ pub struct TagReadSystem;
 #[async_trait]
 impl System for TagReadSystem {
     fn filter(&self, entity: &Entity) -> bool {
-        entity.has_component::<Tag<i32>>()
+        entity.has_component::<Tag<i32>>() && entity.has_component::<Tag<f32>>()
     }
 
     async fn update(&self, multiverse: Multiverse) -> Multiverse {
         let world = multiverse.lock().unwrap();
-        world
-            .entities
-            .iter()
-            .filter(|e| self.filter(e))
-            .map(|e| world.get_entity_component::<Tag<i32>>(e))
-            .for_each(|tag| println!("{}", tag.unwrap().0));
+        let entities = world.entities.iter().filter(|e| self.filter(e));
+        for entity in entities {
+            println!(
+                "{} {}",
+                entity.get_component::<Tag<i32>>().unwrap().0,
+                entity.get_component::<Tag<f32>>().unwrap().0
+            )
+        }
         multiverse.clone()
     }
 }
@@ -56,7 +59,11 @@ pub struct Tag<T>(T);
 
 fn main() {
     let mut world = World::default();
-    let e = world.create_entity().add_component(Tag(32)).build();
+    let e = world
+        .create_entity()
+        .add_component(Tag(32))
+        .add_component(Tag(32.32f32))
+        .build();
     world.add_entity(e);
     let e = world.create_entity().add_component(Tag(43)).build();
     world.add_entity(e);
