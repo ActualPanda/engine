@@ -16,3 +16,15 @@ macro_rules! entity {
         }
     }
 }
+
+#[macro_export]
+macro_rules! systems {
+    ( $( $x:expr ),* ) => {
+        {
+            let value: Vec<Box<dyn System>> = vec![
+                $(Box::new($x),)*
+            ];
+            value
+        }
+    };
+}

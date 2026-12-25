@@ -28,8 +28,9 @@ impl<'a> EntityBuilder<'a> {
 
     pub fn build(self) -> Entity {
         Entity {
-            id: 0,
+            id: self.world.entities.iter().len() as i32,
             components: self.components,
+            dirty: false,
         }
     }
 }

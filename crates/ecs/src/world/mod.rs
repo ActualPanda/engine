@@ -1,6 +1,8 @@
 use std::{
     any::TypeId,
     collections::HashMap,
+    convert::Into,
+    ops::Index,
     sync::{Arc, Mutex},
 };
 
@@ -9,7 +11,7 @@ use crate::{
     entity::{Entity, EntityBuilder},
 };
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct World {
     pub entities: Vec<Entity>,
     pub components: HashMap<TypeId, i32>,
@@ -19,7 +21,13 @@ pub struct World {
 unsafe impl Send for World {}
 unsafe impl Sync for World {}
 
-pub type ArcWorld = Arc<Mutex<World>>;
+pub type Multiverse = Arc<Mutex<World>>;
+
+impl Into<Multiverse> for World {
+    fn into(self) -> Multiverse {
+        Arc::new(Mutex::new(self.clone()))
+    }
+}
 
 impl World {
     pub fn create_entity(&mut self) -> EntityBuilder<'_> {
@@ -59,7 +67,7 @@ impl World {
         }
     }
 
-    pub fn get_entity_component_mut<'a, T>(&self, e: &'a mut Entity) -> Option<&'a mut T>
+    pub fn get_entity_component_mut<'a, T>(&mut self, e: &'a mut Entity) -> Option<&'a mut T>
     where
         T: Component + 'static,
     {
@@ -70,12 +78,8 @@ impl World {
         }
     }
 
-    pub fn create_arc_world(&self) -> ArcWorld {
-        Arc::new(Mutex::new(World::default()))
-    }
-
-    pub fn collect_arc_world(&mut self, arc_world: ArcWorld) {
-        let world = arc_world.lock().unwrap();
+    pub fn collect_multiverse(&mut self, multiverse: Multiverse) {
+        let mut world = multiverse.lock().unwrap();
         let mut data: Vec<_> = world.components.iter().collect();
         data.sort_by(|a, b| b.1.cmp(a.1));
         for (t, id) in data {
@@ -83,8 +87,14 @@ impl World {
                 self.components.insert(*t, self.component_number + id);
             }
         }
-        for e in world.entities.clone() {
-            self.entities.push(e.clone());
+        for e in &mut world.entities.iter_mut().filter(|e| e.dirty) {
+            if self.entities.contains(&e) {
+                let index = self.entities.iter().position(|ent| *ent == *e).unwrap();
+                self.entities[index] = e.clone();
+            } else {
+                self.entities.push(e.clone());
+            }
+            e.dirty = false;
         }
     }
 }

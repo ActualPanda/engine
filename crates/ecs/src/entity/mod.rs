@@ -10,4 +10,40 @@ pub use crate::entity::builder::*;
 pub struct Entity {
     pub id: i32,
     pub components: HashMap<TypeId, Box<dyn Component>>,
+    pub dirty: bool,
 }
+
+impl Entity {
+    pub fn has_component<T>(&self) -> bool
+    where
+        T: Component + 'static,
+    {
+        self.components.contains_key(&TypeId::of::<T>())
+    }
+
+    pub fn get_component<T>(&self) -> Option<&Box<dyn Component>>
+    where
+        T: Component + 'static,
+    {
+        self.components.get(&TypeId::of::<T>())
+    }
+
+    pub fn get_component_mut<T>(&mut self) -> Option<&mut T>
+    where
+        T: Component + 'static,
+    {
+        self.components
+            .get_mut(&TypeId::of::<T>())
+            .unwrap()
+            .as_any_mut()
+            .downcast_mut()
+    }
+}
+
+impl PartialEq for Entity {
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+    }
+}
+
+impl Eq for Entity {}

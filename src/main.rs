@@ -1,31 +1,92 @@
-use std::thread;
+use async_trait::async_trait;
+use engine::ecs::{
+    Component,
+    entity::Entity,
+    system::System,
+    systems,
+    world::{Multiverse, World},
+};
 
-use engine::ecs::{Component, entity, world::World};
+pub struct TagAlterSystem;
+
+#[async_trait]
+impl System for TagAlterSystem {
+    fn filter(&self, entity: &Entity) -> bool {
+        entity.has_component::<Tag<i32>>()
+    }
+    async fn update(&self, multiverse: Multiverse) -> Multiverse {
+        let mut world = multiverse.lock().unwrap();
+        let entities = world
+            .entities
+            .iter_mut()
+            .filter(|entity| self.filter(entity));
+        for entity in entities {
+            if let Some(value) = entity.get_component_mut::<Tag<i32>>() {
+                value.0 += 32;
+                entity.dirty = true;
+            }
+        }
+
+        multiverse.clone()
+    }
+}
+
+pub struct TagReadSystem;
+
+#[async_trait]
+impl System for TagReadSystem {
+    fn filter(&self, entity: &Entity) -> bool {
+        entity.has_component::<Tag<i32>>()
+    }
+
+    async fn update(&self, multiverse: Multiverse) -> Multiverse {
+        let world = multiverse.lock().unwrap();
+        world
+            .entities
+            .iter()
+            .filter(|e| self.filter(e))
+            .map(|e| world.get_entity_component::<Tag<i32>>(e))
+            .for_each(|tag| println!("{}", tag.unwrap().0));
+        multiverse.clone()
+    }
+}
 
 #[derive(Clone, Component)]
 pub struct Tag<T>(T);
 
 fn main() {
     let mut world = World::default();
-    let mut entites = Vec::new();
-    {
-        let arc_world = world.create_arc_world();
-        let mut handles = Vec::new();
-        for i in 1..5 {
-            let arc_world = arc_world.clone();
-            handles.push(thread::spawn(move || entity!(arc_world, Tag(i))));
-        }
+    let e = world.create_entity().add_component(Tag(32)).build();
+    world.add_entity(e);
+    let e = world.create_entity().add_component(Tag(43)).build();
+    world.add_entity(e);
+    let e = world.create_entity().add_component(Tag(69)).build();
+    world.add_entity(e);
 
-        for handle in handles {
-            entites.push(handle.join().unwrap());
-        }
-        world.collect_arc_world(arc_world);
+    let systems = systems!(TagAlterSystem, TagReadSystem);
+
+    let multiverses = async_util::block_on(async {
+        systems
+            .iter()
+            .map(|system| system.update(world.clone().into()))
+            .map(|f| async_util::block_on(async move { f.await }))
+            .collect::<Vec<_>>()
+    });
+
+    for m in multiverses {
+        world.collect_multiverse(m);
     }
 
-    for entity in entites {
-        println!(
-            "{}",
-            world.get_entity_component::<Tag<i32>>(&entity).unwrap().0
-        );
+    let read_systems = systems!(TagReadSystem);
+    let multiverses = async_util::block_on(async {
+        read_systems
+            .iter()
+            .map(|system| system.update(world.clone().into()))
+            .map(|f| async_util::block_on(async { f.await }))
+            .collect::<Vec<_>>()
+    });
+
+    for m in multiverses {
+        world.collect_multiverse(m);
     }
 }

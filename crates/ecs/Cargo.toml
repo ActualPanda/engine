@@ -5,3 +5,4 @@ version = "0.0.1"
 
 [dependencies]
 proc_macros = { path = "../proc_macros" }
+async-trait = "0.1.92"

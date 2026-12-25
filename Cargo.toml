@@ -22,3 +22,5 @@ path = "src/main.rs"
 
 [dependencies]
 ecs = { path = "crates/ecs" }
+async-util = { path = "crates/async-util" }
+async-trait = "0.1.92"
