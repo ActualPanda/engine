@@ -2,6 +2,7 @@ use async_trait::async_trait;
 use engine::ecs::{
     Component,
     entity::Entity,
+    query::Query,
     system::System,
     systems,
     world::{Multiverse, World},
@@ -57,6 +58,10 @@ impl System for TagReadSystem {
 pub struct Tag<T>(T);
 
 fn main() {
+    let q: Query<(Tag<i32>, Tag<f32>)> = Query::new();
+
+    q.get_type();
+
     let mut world = World::default();
     let e = world
         .create_entity()
