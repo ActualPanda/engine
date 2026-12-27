@@ -14,6 +14,10 @@ pub struct Entity {
 }
 
 impl Entity {
+    pub fn has_type_id(&self, type_id: TypeId) -> bool {
+        self.components.contains_key(&type_id)
+    }
+
     pub fn has_component<T>(&self) -> bool
     where
         T: Component + 'static,

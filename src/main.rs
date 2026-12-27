@@ -37,7 +37,8 @@ pub struct TagReadSystem;
 #[async_trait]
 impl System for TagReadSystem {
     fn filter(&self, entity: &Entity) -> bool {
-        entity.has_component::<Tag<i32>>() && entity.has_component::<Tag<f32>>()
+        let q: Query<(Tag<i32>, Tag<f32>)> = Query::new();
+        q.get_types().iter().all(|t| entity.has_type_id(*t))
     }
 
     async fn update(&self, multiverse: Multiverse) -> Multiverse {
@@ -58,10 +59,6 @@ impl System for TagReadSystem {
 pub struct Tag<T>(T);
 
 fn main() {
-    let q: Query<(Tag<i32>, Tag<f32>)> = Query::new();
-
-    q.get_type();
-
     let mut world = World::default();
     let e = world
         .create_entity()
